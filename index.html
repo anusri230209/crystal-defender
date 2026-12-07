@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Crystal Defender — G0443</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/menu.css" />
+  <link rel="stylesheet" href="css/hud.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas" aria-label="Crystal Defender Game Canvas"></canvas>
+
+    <!-- Gameplay HUD Overlay -->
+    <div id="hud-overlay" class="ui-layer hidden" aria-hidden="true">
+      <div class="hud-top-bar">
+        <!-- Left: Crystal Health & Mana -->
+        <div class="hud-panel hud-vitals">
+          <div class="vital-group">
+            <div class="vital-header">
+              <span class="hud-label">CRYSTAL HEALTH</span>
+              <span id="hud-health-text" class="vital-value">100 / 100</span>
+            </div>
+            <div class="vital-track">
+              <div id="hud-health-fill" class="vital-fill vital-health" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="vital-group">
+            <div class="vital-header">
+              <span class="hud-label">ARCANE MANA</span>
+              <span id="hud-mana-text" class="vital-value">100 / 100</span>
+            </div>
+            <div class="vital-track">
+              <div id="hud-mana-fill" class="vital-fill vital-mana" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Level, Score & Timer -->
+        <div class="hud-panel hud-status">
+          <div class="hud-stat">
+            <span class="hud-label">LEVEL</span>
+            <span id="hud-level-name" class="hud-value">01 • The Awakening</span>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="hud-stat">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <div class="hud-divider"></div>
+          <div class="hud-stat">
+            <span class="hud-label">TIME</span>
+            <span id="hud-timer" class="hud-value">02:00</span>
+          </div>
+        </div>
+
+        <!-- Right: Sound & Pause -->
+        <div class="hud-actions">
+          <button id="btn-hud-sound" class="hud-btn" type="button" title="Toggle Sound">
+            <span class="btn-icon">🔊</span>
+          </button>
+          <button id="btn-pause" class="hud-btn" type="button" title="Pause (Esc / P)">
+            <span class="btn-icon">❚❚</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom: Spell Selection Area & Tutorial Hint -->
+      <div class="hud-bottom-bar">
+        <div id="hud-tutorial-hint" class="hud-tutorial-hint">Click to cast Energy Bolt • Press 2 for Magic Barrier • Press 3 for Arcane Blast</div>
+        <div class="spell-bar" role="group" aria-label="Spell Selection">
+          <button class="spell-slot active" data-spell="0" type="button">
+            <span class="spell-key">1</span>
+            <span class="spell-icon">✦</span>
+            <span class="spell-name">Energy Bolt</span>
+            <span class="spell-cd" data-cd="0"></span>
+          </button>
+          <button class="spell-slot" data-spell="1" type="button">
+            <span class="spell-key">2</span>
+            <span class="spell-icon">⛨</span>
+            <span class="spell-name">Magic Barrier</span>
+            <span class="spell-cd" data-cd="1"></span>
+          </button>
+          <button class="spell-slot" data-spell="2" type="button">
+            <span class="spell-key">3</span>
+            <span class="spell-icon">✺</span>
+            <span class="spell-name">Arcane Blast</span>
+            <span class="spell-cd" data-cd="2"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu & Modal Overlay -->
+    <div id="menu-overlay" class="ui-layer">
+      <!-- Main Menu -->
+      <section id="screen-main-menu" class="menu-screen active" aria-label="Main Menu">
+        <div class="menu-card">
+          <div class="menu-crest">
+            <div class="crest-gem"></div>
+          </div>
+          <p class="menu-subtitle">G0443 • ARCANE SANCTUM</p>
+          <h1 class="menu-title">CRYSTAL DEFENDER</h1>
+          <p class="menu-tagline">Guard the primordial nexus against the encroaching void.</p>
+          <div class="menu-buttons">
+            <button id="btn-play" class="btn-primary" type="button">Start Game</button>
+            <button id="btn-level-select" class="btn-secondary" type="button">Level Selection</button>
+            <button id="btn-sound" class="btn-secondary btn-sound-toggle" type="button">
+              <span id="menu-sound-label">Sound: ON</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Select -->
+      <section id="screen-level-select" class="menu-screen" aria-label="Level Selection">
+        <div class="menu-card menu-card-wide">
+          <p class="menu-subtitle">CHOOSE YOUR REALM</p>
+          <h2 class="menu-heading">Level Selection</h2>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="menu-buttons-row">
+            <button id="btn-back-main" class="btn-secondary" type="button">Back to Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Menu -->
+      <section id="screen-pause" class="menu-screen" aria-label="Paused">
+        <div class="menu-card">
+          <p class="menu-subtitle">SANCTUM SUSPENDED</p>
+          <h2 class="menu-heading">Game Paused</h2>
+          <div class="menu-buttons">
+            <button id="btn-resume" class="btn-primary" type="button">Resume</button>
+            <button id="btn-restart" class="btn-secondary" type="button">Restart Level</button>
+            <button id="btn-pause-menu" class="btn-secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete -->
+      <section id="screen-level-complete" class="menu-screen" aria-label="Level Complete">
+        <div class="menu-card">
+          <p class="menu-subtitle">REALM SECURED</p>
+          <h2 class="menu-heading">Victory</h2>
+          <p class="menu-tagline">The crystal resonance holds steady.</p>
+          <div class="menu-buttons">
+            <button id="btn-next-level" class="btn-primary" type="button">Next Level</button>
+            <button id="btn-complete-menu" class="btn-secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over -->
+      <section id="screen-game-over" class="menu-screen" aria-label="Game Over">
+        <div class="menu-card">
+          <p class="menu-subtitle">NEXUS SHATTERED</p>
+          <h2 class="menu-heading">Defeat</h2>
+          <p class="menu-tagline">The void has claimed the crystal.</p>
+          <div class="menu-buttons">
+            <button id="btn-retry" class="btn-primary" type="button">Retry Level</button>
+            <button id="btn-gameover-menu" class="btn-secondary" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
